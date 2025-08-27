@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4a6fa5;
+            --primary-dark: #345280;
+            --secondary: #6d98ba;
+            --light: #f5f7fa;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --gray: #95a5a6;
+            --card-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background-color: #f0f2f5;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2.2rem;
+        }
+
+        .search-sort {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            padding: 10px 15px 10px 40px;
+            border: 2px solid #ddd;
+            border-radius: 50px;
+            font-size: 1rem;
+            width: 250px;
+            transition: var(--transition);
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-success {
+            background: var(--success);
+        }
+
+        .btn-success:hover {
+            background: #27ae60;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+        }
+
+        .btn-secondary:hover {
+            background: #5a82a5;
+        }
+
+        .contacts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .contact-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+        }
+
+        .contact-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .contact-header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            position: relative;
+        }
+
+        .contact-actions {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .contact-actions button {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .contact-actions button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .contact-initial {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .contact-body {
+            padding: 20px;
+        }
+
+        .contact-detail {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .contact-detail i {
+            width: 24px;
+            color: var(--primary);
+            margin-right: 10px;
+        }
+
+        .no-contacts {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .no-contacts i {
+            font-size: 3rem;
+            color: var(--gray);
+            margin-bottom: 15px;
+        }
+
+        .no-contacts p {
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            overflow: hidden;
+            transform: translateY(-20px);
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .error {
+            color: var(--danger);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            background: var(--light);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* Confirmation Modal */
+        .confirmation-modal .modal-body {
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .confirmation-modal i {
+            font-size: 3rem;
+            color: var(--danger);
+            margin-bottom: 15px;
+        }
+
+        .confirmation-modal h3 {
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .confirmation-modal p {
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--dark);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: var(--transition);
+            z-index: 1001;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast i {
+            font-size: 1.2rem;
+        }
+
+        .toast.success {
+            background: var(--success);
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        /* Dark Mode */
+        body.dark-mode {
+            background-color: #1a1a1a;
+            color: #f0f0f0;
+        }
+
+        body.dark-mode .contact-card,
+        body.dark-mode .no-contacts,
+        body.dark-mode .modal {
+            background: #2d2d2d;
+            color: #f0f0f0;
+        }
+
+        body.dark-mode .form-group input,
+        body.dark-mode .form-group textarea {
+            background: #3d3d3d;
+            border-color: #4d4d4d;
+            color: #f0f0f0;
+        }
+
+        body.dark-mode .search-box input {
+            background: #3d3d3d;
+            border-color: #4d4d4d;
+            color: #f0f0f0;
+        }
+
+        body.dark-mode .modal-footer {
+            background: #3d3d3d;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-sort {
+                flex-direction: column;
+            }
+
+            .search-box input {
+                width: 100%;
+            }
+
+            .contacts-container {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-overlay {
+                padding: 10px;
+            }
+        }
+
+        /* Import/Export Section */
+        .import-export {
+            margin-top: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+        }
+
+        body.dark-mode .import-export {
+            background: #2d2d2d;
+        }
+
+        .import-export h2 {
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .import-export-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-address-book"></i> Contact Manager</h1>
+            <div class="search-sort">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Search contacts...">
+                </div>
+                <select id="sort-select" class="btn">
+                    <option value="name-asc">Sort by Name (A-Z)</option>
+                    <option value="name-desc">Sort by Name (Z-A)</option>
+                </select>
+                <button id="theme-toggle" class="btn"><i class="fas fa-moon"></i> Dark Mode</button>
+                <button id="add-contact" class="btn"><i class="fas fa-plus"></i> Add Contact</button>
+            </div>
+        </header>
+
+        <div class="contacts-container" id="contacts-container">
+            <!-- Contacts will be displayed here -->
+            <div class="no-contacts">
+                <i class="fas fa-users"></i>
+                <h2>No Contacts Yet</h2>
+                <p>Add your first contact to get started</p>
+                <button class="btn" id="add-first-contact"><i class="fas fa-plus"></i> Add Contact</button>
+            </div>
+        </div>
+
+        <div class="import-export">
+            <h2>Data Management</h2>
+            <div class="import-export-actions">
+                <button class="btn btn-secondary" id="export-json"><i class="fas fa-file-export"></i> Export to JSON</button>
+                <button class="btn btn-secondary" id="export-csv"><i class="fas fa-file-export"></i> Export to CSV</button>
+                <button class="btn btn-secondary" id="import-file"><i class="fas fa-file-import"></i> Import Contacts</button>
+                <input type="file" id="import-input" accept=".json,.csv" style="display: none;">
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Contact Modal -->
+    <div class="modal-overlay" id="contact-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modal-title">Add New Contact</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="contact-form">
+                    <input type="hidden" id="contact-id">
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" required>
+                        <div class="error" id="name-error">Please enter a name</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone Number *</label>
+                        <input type="tel" id="phone" required>
+                        <div class="error" id="phone-error">Please enter a valid phone number</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email">
+                        <div class="error" id="email-error">Please enter a valid email address</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Address</label>
+                        <textarea id="address"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-form">Cancel</button>
+                <button class="btn" id="save-contact">Save Contact</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="confirmation-modal">
+        <div class="modal confirmation-modal">
+            <div class="modal-body">
+                <i class="fas fa-exclamation-circle"></i>
+                <h3>Are you sure?</h3>
+                <p>This action cannot be undone. The contact will be permanently deleted.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-delete">Cancel</button>
+                <button class="btn btn-danger" id="confirm-delete">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-message">Operation completed successfully</span>
+    </div>
+
+    <script>
+        // DOM Elements
+        const contactsContainer = document.getElementById('contacts-container');
+        const searchInput = document.getElementById('search-input');
+        const sortSelect = document.getElementById('sort-select');
+        const themeToggle = document.getElementById('theme-toggle');
+        const addContactBtn = document.getElementById('add-contact');
+        const addFirstContactBtn = document.getElementById('add-first-contact');
+        const contactModal = document.getElementById('contact-modal');
+        const confirmationModal = document.getElementById('confirmation-modal');
+        const contactForm = document.getElementById('contact-form');
+        const cancelFormBtn = document.getElementById('cancel-form');
+        const saveContactBtn = document.getElementById('save-contact');
+        const cancelDeleteBtn = document.getElementById('cancel-delete');
+        const confirmDeleteBtn = document.getElementById('confirm-delete');
+        const closeModalBtn = document.querySelector('.close-modal');
+        const toast = document.getElementById('toast');
+        const exportJsonBtn = document.getElementById('export-json');
+        const exportCsvBtn = document.getElementById('export-csv');
+        const importFileBtn = document.getElementById('import-file');
+        const importInput = document.getElementById('import-input');
+
+        // Form fields
+        const contactId = document.getElementById('contact-id');
+        const nameInput = document.getElementById('name');
+        const phoneInput = document.getElementById('phone');
+        const emailInput = document.getElementById('email');
+        const addressInput = document.getElementById('address');
+
+        // Error elements
+        const nameError = document.getElementById('name-error');
+        const phoneError = document.getElementById('phone-error');
+        const emailError = document.getElementById('email-error');
+
+        // State variables
+        let contacts = [];
+        let currentContactId = null;
+        let isEditMode = false;
+        let darkMode = localStorage.getItem('darkMode') === 'true';
+
+        // Initialize the app
+        function init() {
+            loadContacts();
+            renderContacts();
+            setupEventListeners();
+            
+            // Apply dark mode if enabled
+            if (darkMode) {
+                document.body.classList.add('dark-mode');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+            }
+        }
+
+        // Load contacts from localStorage
+        function loadContacts() {
+            const contactsJson = localStorage.getItem('contacts');
+            if (contactsJson) {
+                contacts = JSON.parse(contactsJson);
+            }
+        }
+
+        // Save contacts to localStorage
+        function saveContacts() {
+            localStorage.setItem('contacts', JSON.stringify(contacts));
+        }
+
+        // Render contacts to the DOM
+        function renderContacts() {
+            // Filter and sort contacts
+            let filteredContacts = filterContacts();
+            sortContacts(filteredContacts);
+            
+            // Clear the container
+            contactsContainer.innerHTML = '';
+            
+            // Show message if no contacts
+            if (filteredContacts.length === 0) {
+                if (contacts.length === 0) {
+                    contactsContainer.innerHTML = `
+                        <div class="no-contacts">
+                            <i class="fas fa-users"></i>
+                            <h2>No Contacts Yet</h2>
+                            <p>Add your first contact to get started</p>
+                            <button class="btn" id="add-first-contact"><i class="fas fa-plus"></i> Add Contact</button>
+                        </div>
+                    `;
+                    document.getElementById('add-first-contact').addEventListener('click', openAddModal);
+                } else {
+                    contactsContainer.innerHTML = `
+                        <div class="no-contacts">
+                            <i class="fas fa-search"></i>
+                            <h2>No Matching Contacts</h2>
+                            <p>Try adjusting your search criteria</p>
+                        </div>
+                    `;
+                }
+                return;
+            }
+            
+            // Render contacts
+            filteredContacts.forEach(contact => {
+                const initial = contact.name.charAt(0).toUpperCase();
+                const contactCard = document.createElement('div');
+                contactCard.className = 'contact-card';
+                contactCard.innerHTML = `
+                    <div class="contact-header">
+                        <div class="contact-actions">
+                            <button class="edit-btn" data-id="${contact.id}"><i class="fas fa-edit"></i></button>
+                            <button class="delete-btn" data-id="${contact.id}"><i class="fas fa-trash"></i></button>
+                        </div>
+                        <div class="contact-initial">${initial}</div>
+                        <h2>${contact.name}</h2>
+                    </div>
+                    <div class="contact-body">
+                        <div class="contact-detail">
+                            <i class="fas fa-phone"></i>
+                            <span>${contact.phone}</span>
+                        </div>
+                        ${contact.email ? `
+                        <div class="contact-detail">
+                            <i class="fas fa-envelope"></i>
+                            <span>${contact.email}</span>
+                        </div>
+                        ` : ''}
+                        ${contact.address ? `
+                        <div class="contact-detail">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>${contact.address}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+                contactsContainer.appendChild(contactCard);
+            });
+            
+            // Add event listeners to action buttons
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.currentTarget.getAttribute('data-id');
+                    openEditModal(id);
+                });
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.currentTarget.getAttribute('data-id');
+                    openDeleteModal(id);
+                });
+            });
+        }
+
+        // Filter contacts based on search input
+        function filterContacts() {
+            const query = searchInput.value.toLowerCase();
+            if (!query) return contacts;
+            
+            return contacts.filter(contact => {
+                return (
+                    contact.name.toLowerCase().includes(query) ||
+                    contact.phone.toLowerCase().includes(query) ||
+                    (contact.email && contact.email.toLowerCase().includes(query))
+                );
+            });
+        }
+
+        // Sort contacts based on selected option
+        function sortContacts(contactsArray) {
+            const sortOption = sortSelect.value;
+            
+            return contactsArray.sort((a, b) => {
+                if (sortOption === 'name-asc') {
+                    return a.name.localeCompare(b.name);
+                } else if (sortOption === 'name-desc') {
+                    return b.name.localeCompare(a.name);
+                }
+                return 0;
+            });
+        }
+
+        // Open modal for adding a new contact
+        function openAddModal() {
+            isEditMode = false;
+            contactId.value = '';
+            contactForm.reset();
+            document.getElementById('modal-title').textContent = 'Add New Contact';
+            contactModal.classList.add('active');
+        }
+
+        // Open modal for editing a contact
+        function openEditModal(id) {
+            isEditMode = true;
+            const contact = contacts.find(c => c.id === id);
+            if (!contact) return;
+            
+            currentContactId = id;
+            contactId.value = id;
+            nameInput.value = contact.name;
+            phoneInput.value = contact.phone;
+            emailInput.value = contact.email || '';
+            addressInput.value = contact.address || '';
+            
+            document.getElementById('modal-title').textContent = 'Edit Contact';
+            contactModal.classList.add('active');
+        }
+
+        // Open confirmation modal for deleting a contact
+        function openDeleteModal(id) {
+            currentContactId = id;
+            confirmationModal.classList.add('active');
+        }
+
+        // Close all modals
+        function closeModals() {
+            contactModal.classList.remove('active');
+            confirmationModal.classList.remove('active');
+            resetFormValidation();
+        }
+
+        // Validate form inputs
+        function validateForm() {
+            let isValid = true;
+            resetFormValidation();
+            
+            // Validate name
+            if (!nameInput.value.trim()) {
+                nameError.style.display = 'block';
+                isValid = false;
+            }
+            
+            // Validate phone (simple validation for demo)
+            const phoneRegex = /^[\+]?[1-9][\d]{0,15}$/;
+            if (!phoneInput.value.trim() || !phoneRegex.test(phoneInput.value.replace(/[^\d+]/g, ''))) {
+                phoneError.style.display = 'block';
+                isValid = false;
+            }
+            
+            // Validate email if provided
+            if (emailInput.value.trim()) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(emailInput.value)) {
+                    emailError.style.display = 'block';
+                    isValid = false;
+                }
+            }
+            
+            return isValid;
+        }
+
+        // Reset form validation errors
+        function resetFormValidation() {
+            nameError.style.display = 'none';
+            phoneError.style.display = 'none';
+            emailError.style.display = 'none';
+        }
+
+        // Save contact (add or edit)
+        function saveContact() {
+            if (!validateForm()) return;
+            
+            const contactData = {
+                name: nameInput.value.trim(),
+                phone: phoneInput.value.trim(),
+                email: emailInput.value.trim() || null,
+                address: addressInput.value.trim() || null
+            };
+            
+            // Check for duplicate phone number (excluding current contact in edit mode)
+            const duplicate = contacts.find(c => 
+                c.phone === contactData.phone && 
+                (!isEditMode || c.id !== currentContactId)
+            );
+            
+            if (duplicate) {
+                showToast('A contact with this phone number already exists', 'error');
+                return;
+            }
+            
+            if (isEditMode) {
+                // Update existing contact
+                const index = contacts.findIndex(c => c.id === currentContactId);
+                if (index !== -1) {
+                    contacts[index] = { ...contacts[index], ...contactData };
+                    showToast('Contact updated successfully');
+                }
+            } else {
+                // Add new contact
+                contactData.id = Date.now().toString();
+                contacts.push(contactData);
+                showToast('Contact added successfully');
+            }
+            
+            saveContacts();
+            renderContacts();
+            closeModals();
+        }
+
+        // Delete contact
+        function deleteContact() {
+            contacts = contacts.filter(c => c.id !== currentContactId);
+            saveContacts();
+            renderContacts();
+            closeModals();
+            showToast('Contact deleted successfully');
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const toastMessage = document.getElementById('toast-message');
+            const toastIcon = toast.querySelector('i');
+            
+            toastMessage.textContent = message;
+            toast.className = 'toast';
+            
+            if (type === 'success') {
+                toast.classList.add('success');
+                toastIcon.className = 'fas fa-check-circle';
+            } else {
+                toast.classList.add('error');
+                toastIcon.className = 'fas fa-exclamation-circle';
+            }
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Toggle dark/light mode
+        function toggleTheme() {
+            darkMode = !darkMode;
+            document.body.classList.toggle('dark-mode');
+            
+            if (darkMode) {
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+            } else {
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+            }
+            
+            localStorage.setItem('darkMode', darkMode);
+        }
+
+        // Export contacts to JSON
+        function exportToJson() {
+            const dataStr = JSON.stringify(contacts, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = 'contacts.json';
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+
+        // Export contacts to CSV
+        function exportToCsv() {
+            let csvContent = 'Name,Phone,Email,Address\n';
+            
+            contacts.forEach(contact => {
+                const row = [
+                    contact.name,
+                    contact.phone,
+                    contact.email || '',
+                    contact.address ? contact.address.replace(/,/g, ';') : ''
+                ];
+                csvContent += row.map(field => `"${field}"`).join(',') + '\n';
+            });
+            
+            const encodedUri = encodeURI('data:text/csv;charset=utf-8,' + csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', 'contacts.csv');
+            document.body.appendChild(link);
+            
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Import contacts from file
+        function importContacts(file) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    let importedContacts = [];
+                    
+                    if (file.name.endsWith('.json')) {
+                        importedContacts = JSON.parse(e.target.result);
+                    } else if (file.name.endsWith('.csv')) {
+                        const csvData = e.target.result;
+                        const lines = csvData.split('\n');
+                        const headers = lines[0].split(',').map(h => h.replace(/"/g, '').trim());
+                        
+                        for (let i = 1; i < lines.length; i++) {
+                            if (!lines[i].trim()) continue;
+                            
+                            const values = lines[i].split(',').map(v => v.replace(/^"|"$/g, '').trim());
+                            if (values.length !== headers.length) continue;
+                            
+                            const contact = {};
+                            headers.forEach((header, index) => {
+                                contact[header.toLowerCase()] = values[index];
+                            });
+                            
+                            // Ensure required fields
+                            if (contact.name && contact.phone) {
+                                contact.id = Date.now().toString() + i;
+                                importedContacts.push(contact);
+                            }
+                        }
+                    }
+                    
+                    if (importedContacts.length > 0) {
+                        // Merge with existing contacts
+                        contacts = [...contacts, ...importedContacts];
+                        saveContacts();
+                        renderContacts();
+                        showToast(`Imported ${importedContacts.length} contacts successfully`);
+                    } else {
+                        showToast('No valid contacts found in the file', 'error');
+                    }
+                } catch (error) {
+                    showToast('Error importing contacts: Invalid file format', 'error');
+                    console.error('Import error:', error);
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Search and sort
+            searchInput.addEventListener('input', renderContacts);
+            sortSelect.addEventListener('change', renderContacts);
+            
+            // Theme toggle
+            themeToggle.addEventListener('click', toggleTheme);
+            
+            // Add contact buttons
+            addContactBtn.addEventListener('click', openAddModal);
+            addFirstContactBtn?.addEventListener('click', openAddModal);
+            
+            // Modal buttons
+            cancelFormBtn.addEventListener('click', closeModals);
+            saveContactBtn.addEventListener('click', saveContact);
+            cancelDeleteBtn.addEventListener('click', closeModals);
+            confirmDeleteBtn.addEventListener('click', deleteContact);
+            closeModalBtn.addEventListener('click', closeModals);
+            
+            // Close modal when clicking outside
+            contactModal.addEventListener('click', (e) => {
+                if (e.target === contactModal) closeModals();
+            });
+            
+            confirmationModal.addEventListener('click', (e) => {
+                if (e.target === confirmationModal) closeModals();
+            });
+            
+            // Import/Export buttons
+            exportJsonBtn.addEventListener('click', exportToJson);
+            exportCsvBtn.addEventListener('click', exportToCsv);
+            importFileBtn.addEventListener('click', () => importInput.click());
+            importInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    importContacts(e.target.files[0]);
+                    e.target.value = ''; // Reset input
+                }
+            });
+        }
+
+        // Initialize the app when the page loads
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
